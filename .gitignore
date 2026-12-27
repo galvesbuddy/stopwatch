@@ -1,0 +1,11 @@
+# Local tools and private notes
+.venv/
+llm_notes/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec
