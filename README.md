@@ -8,6 +8,8 @@ memory. **Closing the app clears every stopwatch, lap and window position.**
 
 [**Download Here (v1.0.0)**](https://github.com/galvesbuddy/stopwatch/releases/download/v1.0.0/Stopwatch-v1.0.0-Windows.zip)
 
+![Coding and Reading stopwatches with independent controls](assets/screenshots/multiple.png)
+
 ## Additional features
 
 - Run multiple stopwatches simultaneously.
@@ -18,6 +20,20 @@ memory. **Closing the app clears every stopwatch, lap and window position.**
 - Choose which stopwatches appear in compact mode.
 - Remember the compact window’s position and size throughout the session.
 - Select and delete multiple stopwatches at once.
+
+## Screenshots
+
+| Compact mode | Adjust time |
+| --- | --- |
+| ![Three stopwatches in the always-on-top window](assets/screenshots/compact.png) | ![Subtracting five minutes from the Reading stopwatch](assets/screenshots/adjust.png) |
+
+### Lap history
+
+![Four laps with the fastest and slowest marked](assets/screenshots/laps.png)
+
+### Selection mode
+
+![Two of three stopwatches selected for deletion](assets/screenshots/selection.png)
 
 ## Using the app
 
