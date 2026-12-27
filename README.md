@@ -6,7 +6,7 @@ A dark Windows desktop stopwatch built with Python and PySide6. Each watch
 has its own title, elapsed time, controls and lap history. All data stays in
 memory. **Closing the app clears every stopwatch, lap and window position.**
 
-[**Download Here (v1.0.0)**](https://github.com/galvesbuddy/stopwatch/releases/download/v1.0.0/Stopwatch-v1.0.0-Windows.zip)
+[**Download Stopwatch-v1.0.0-Windows.zip**](https://github.com/galvesbuddy/stopwatch/releases/download/v1.0.0/Stopwatch-v1.0.0-Windows.zip)
 
 ![Coding and Reading stopwatches with independent controls](assets/screenshots/multiple.png)
 
