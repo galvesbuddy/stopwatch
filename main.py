@@ -146,10 +146,20 @@ class Session:
 
     def adjust(self, watch):
         def refresh_adjustment():
-            self.main.cards[watch].refresh_laps()
+            self.view.cards[watch].refresh_laps()
             self.sync()
 
-        dialog = AdjustDialog(watch, self.main)
+        dialog = AdjustDialog(watch, self.view)
+        if self.view is self.mini:
+            dialog.setWindowFlag(Qt.WindowStaysOnTopHint)
+            dialog.adjustSize()
+            screen = self.mini.screen().availableGeometry()
+            bounds = self.mini.frameGeometry()
+            x = bounds.right() + 12
+            if x + dialog.width() > screen.right():
+                x = bounds.left() - dialog.width() - 12
+            y = min(bounds.top(), screen.bottom() - dialog.height() - 36)
+            dialog.move(max(screen.left(), x), max(screen.top(), y))
         dialog.applied.connect(refresh_adjustment)
         dialog.exec()
         dialog.deleteLater()

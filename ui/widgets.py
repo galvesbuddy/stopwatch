@@ -65,6 +65,23 @@ class Face(QWidget):
         self.setAccessibleName("Elapsed time")
         self._fraction = None
 
+        if not compact:
+            self.adjust = QPushButton(self)
+            self.adjust.setToolTip("Adjust time")
+            self.adjust.setAccessibleName("Adjust time")
+            self.adjust.setCursor(Qt.PointingHandCursor)
+            self.adjust.setFocusPolicy(Qt.TabFocus)
+            self.adjust.setStyleSheet("""
+                QPushButton:hover { background: rgba(255,255,255,14); border-radius: 8px; }
+                QPushButton:pressed { background: rgba(255,255,255,23); }
+            """)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if not self.compact:
+            width = min(self.width(), round(self.digits * 5.1))
+            self.adjust.setGeometry((self.width() - width) // 2, 0, width, self.digits + 3)
+
     def set_digits(self, digits, height):
         if self.digits != digits or self.height() != height:
             self.digits = digits
@@ -159,6 +176,14 @@ class CircleButton(QPushButton):
             p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in (
                 (-9, 12), (-9, -11), (11, -11), (6, -3), (11, 4), (-7, 4), (-7, 12)
             )]))
+        elif name == "Adjust time":
+            p.rotate(45)
+            p.setPen(QPen(Qt.white, 2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            p.setBrush(Qt.NoBrush)
+            p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in (
+                (-4, -13), (4, -13), (4, 8), (0, 14), (-4, 8)
+            )]))
+            p.drawLine(-4, -8, 4, -8)
         elif name == "Reset":
             p.setBrush(Qt.NoBrush)
             p.setPen(QPen(Qt.white, 1.7, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
@@ -185,20 +210,24 @@ class Controls(QWidget):
         self.play = CircleButton("Start", size, lambda: host.toggle(watch))
         self.lap = CircleButton("Lap", size, lambda: host.lap(watch))
         self.reset = CircleButton("Reset", size, lambda: host.reset(watch))
-        for b in (self.play, self.lap, self.reset):
+        self.buttons = [self.play, self.lap, self.reset]
+        if compact:
+            self.adjust = CircleButton("Adjust time", size, lambda: host.adjust(watch))
+            self.buttons.append(self.adjust)
+        for b in self.buttons:
             b.setObjectName("circle")
             b.setProperty("primary", b is self.play)
-            b.setStyleSheet(f"border-radius: {size // 2}px;")
+            b.setStyleSheet(f"QPushButton#circle {{ border-radius: {size // 2}px; }}")
             layout.addWidget(b)
         self.sync()
 
-    def set_diameter(self, size):
+    def set_diameter(self, size, spacing=None):
+        self.layout().setSpacing(round(size / 3) if spacing is None else spacing)
         if self.play.width() == size:
             return
-        self.layout().setSpacing(round(size / 3))
-        for b in (self.play, self.lap, self.reset):
+        for b in self.buttons:
             b.setFixedSize(size, size)
-            b.setStyleSheet(f"border-radius: {size // 2}px;")
+            b.setStyleSheet(f"QPushButton#circle {{ border-radius: {size // 2}px; }}")
 
     def sync(self):
         running = self.watch.running

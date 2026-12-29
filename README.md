@@ -6,7 +6,7 @@ A dark Windows desktop stopwatch built with Python and PySide6. Each watch
 has its own title, elapsed time, controls and lap history. All data stays in
 memory. **Closing the app clears every stopwatch, lap and window position.**
 
-[**Download Stopwatch-v1.0.0-Windows.zip**](https://github.com/galvesbuddy/stopwatch/releases/download/v1.0.0/Stopwatch-v1.0.0-Windows.zip)
+[**Download Stopwatch-v1.1.0-Windows.zip**](https://github.com/galvesbuddy/stopwatch/releases/download/v1.1.0/Stopwatch-v1.1.0-Windows.zip)
 
 ![Coding and Reading stopwatches with independent controls](assets/screenshots/multiple.png)
 
@@ -52,7 +52,9 @@ memory. **Closing the app clears every stopwatch, lap and window position.**
   anywhere in the main panel to move through the laps. In the stacked view,
   each table scrolls independently once it has more than six laps. Scroll
   outside the table to move between watches.
-- Use **… → Adjust time** to subtract, add or set a duration. To correct an
+- Click the time in the main window or the pencil beside Reset in compact
+  mode to subtract, add or set a duration. You can also use the main
+  window's **… → Adjust time** menu. To correct an
   extra hour, choose **Subtract**, enter 1 in **Hours**, then click **Apply**.
   Click a number to replace it, or use the chevrons, arrow keys or mouse
   wheel. Cleared fields become zero when you leave them. Each **Apply**

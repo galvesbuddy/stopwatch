@@ -183,6 +183,65 @@ class WindowTests(unittest.TestCase):
         s.main.back.click()
         self.assertTrue(s.timer.isActive())
 
+    def test_main_time_click_opens_adjustment(self):
+        main = self.s.main
+        face = main.cards[self.first].face
+        self.assertEqual(face.adjust.cursor().shape(), Qt.PointingHandCursor)
+        pos = face.mapTo(main, face.rect().center())
+        with patch.object(self.s, "adjust") as adjust:
+            QTest.mouseClick(main.windowHandle(), Qt.LeftButton, Qt.NoModifier, pos)
+            adjust.assert_called_once_with(self.first)
+
+    def test_compact_adjusts_watch_outside_main_focus(self):
+        s = self.s
+        other = self.add_second()
+        s.focus(self.first)
+        s.show_compact()
+        mini = s.mini
+        self.app.processEvents()
+        self.assertNotIn(other, s.main.cards)
+        row = mini.cards[other]
+        before = mini.geometry()
+        observed = []
+
+        def apply():
+            dialog = self.app.activeModalWidget()
+            try:
+                dialog.mode.setCurrentIndex(1)
+                dialog.fields[1].setValue(5)
+                dialog.ok.click()
+                observed.append((dialog.parent() is mini, dialog.watch is other,
+                                 row.face.value, other.running))
+            finally:
+                dialog.reject()
+
+        with patch("main.perf_counter_ns", return_value=SECOND), patch(
+                "ui.adjust.perf_counter_ns", return_value=SECOND):
+            for running in (False, True):
+                if running:
+                    s.toggle(other)
+                QTimer.singleShot(0, apply)
+                row.controls.adjust.click()
+                self.assertEqual(mini.geometry(), before)
+                self.assertTrue(mini.isVisible())
+                self.assertFalse(s.main.isVisible())
+        self.assertEqual(observed, [(True, True, "00:05:00.00", False),
+                                    (True, True, "00:10:00.00", True)])
+        self.assertEqual(self.first.elapsed(0), 0)
+
+    def test_compact_adjust_button_fits(self):
+        self.s.show_compact()
+        mini = self.s.mini
+        controls = mini.cards[self.first].controls
+        for width in (168, 288, 500):
+            mini.resize(width, width)
+            self.app.processEvents()
+            right = -1
+            for button in (controls.play, controls.lap, controls.reset, controls.adjust):
+                self.assertTrue(controls.rect().contains(button.geometry()))
+                self.assertGreater(button.x(), right)
+                right = button.geometry().right()
+
     def test_compact_click_vs_drag(self):
         self.s.show_compact()
         self.app.processEvents()

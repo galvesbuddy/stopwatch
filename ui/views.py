@@ -219,6 +219,7 @@ class Card(QWidget):
         toolbar.addWidget(self.more)
         layout.addLayout(toolbar)
         self.face = Face(False)
+        self.face.adjust.clicked.connect(lambda: host.adjust(watch))
         layout.addWidget(self.face)
         layout.addSpacing(36)
         self.top_gap = layout.itemAt(layout.count() - 1).spacerItem()
@@ -524,7 +525,10 @@ class MiniRow(QWidget):
         size = 36 + 2 * round(10 * scale)
         face_height = round(58 + 76 * scale)
         self.face.set_digits(digits, face_height)
-        self.controls.set_diameter(size)
+        # Four buttons need at least three small gaps at minimum width.
+        size = min(size, max(30, (width - 28) // 4))
+        spacing = min(round(size / 3), max(4, (width - 4 * size - 12) // 3))
+        self.controls.set_diameter(size, spacing)
         stack = face_height + 13 + size
         room = height - 51 - stack
         show_laps = bool(self.watch.laps and width >= 360 and room >= 96)
