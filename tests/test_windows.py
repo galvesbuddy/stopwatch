@@ -242,6 +242,58 @@ class WindowTests(unittest.TestCase):
                 self.assertGreater(button.x(), right)
                 right = button.geometry().right()
 
+    def test_compact_rows_do_not_overlap_after_reopening(self):
+        s, mini = self.s, self.s.mini
+        other = self.add_second()
+        s.show_compact()
+        self.app.processEvents()
+        mini.resize(255, 160)
+        mini.move(75, 90)
+        self.app.processEvents()
+        saved = mini.geometry()
+
+        def check_rows(count):
+            self.app.processEvents()
+            rows = list(mini.cards.values())
+            self.assertEqual(len(rows), count)
+            for above, below in zip(rows, rows[1:]):
+                self.assertGreater(below.y(), above.geometry().bottom() + 1)
+            bar = mini.area.verticalScrollBar()
+            self.assertEqual(bar.maximum() > 0, count > 1)
+            bar.setValue(bar.maximum())
+            self.assertLess(rows[-1].geometry().bottom() - bar.value(),
+                            mini.area.viewport().height())
+
+        for _ in range(3):
+            check_rows(2)
+            s.show_main()
+            self.app.processEvents()
+            s.show_compact()
+            self.assertEqual(mini.geometry(), saved)
+        check_rows(2)
+        s.pin(other, False)
+        check_rows(1)
+        s.pin_all()
+        check_rows(2)
+        s.show_main()
+        third = self.add_second()
+        s.show_compact()
+        check_rows(3)
+        self.assertEqual(mini.geometry(), saved)
+        s.show_main()
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            s.delete(third)
+        s.show_compact()
+        check_rows(2)
+        mini.reset_size()
+        for _ in range(3):
+            self.app.processEvents()
+            self.assertEqual(mini.height(), 319)
+            self.assertEqual(mini.area.verticalScrollBar().maximum(), 0)
+            self.assertEqual(mini.cards[other].y(), 159)
+            s.show_main()
+            s.show_compact()
+
     def test_compact_click_vs_drag(self):
         self.s.show_compact()
         self.app.processEvents()

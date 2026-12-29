@@ -486,8 +486,12 @@ class MainWindow(FramedWindow):
 
 
 class MiniRow(QWidget):
+    MIN_HEIGHT = 158
+
     def __init__(self, watch, host):
         super().__init__()
+        # The scroll area measures new rows before the first resize event.
+        self.setMinimumHeight(self.MIN_HEIGHT)
         self.watch = watch
         self.title = QLabel(self)
         self.title.setTextFormat(Qt.PlainText)
@@ -520,7 +524,7 @@ class MiniRow(QWidget):
         self.title.setText(self.title.fontMetrics().elidedText(
             self.watch.title, Qt.ElideRight, title_width))
         # Grow the digits and controls together, limited by the shorter axis.
-        scale = min(1., max(0., (width - 286) / 212), max(0., (height - 158) / 110))
+        scale = min(1., max(0., (width - 286) / 212), max(0., (height - self.MIN_HEIGHT) / 110))
         digits = round(29 + 61 * scale)
         size = 36 + 2 * round(10 * scale)
         face_height = round(58 + 76 * scale)
@@ -607,7 +611,7 @@ class CompactWindow(FramedWindow):
         screen = QGuiApplication.screenAt(self.position) if self.position is not None else None
         space = (screen or self.host.main.screen() or QGuiApplication.primaryScreen()).availableGeometry()
         if self.manual_size is None:
-            self.resize(288, min(500, 159 * len(self.cards) + 1))
+            self.resize(288, min(500, self.minimum_stack_height()))
             self.manual_size = None
         else:
             self.resize(self.manual_size)
@@ -616,6 +620,10 @@ class CompactWindow(FramedWindow):
             space.right() - self.width() - 18, space.top() + 18)
         self.move(max(space.left(), min(point.x(), space.right() + 1 - self.width())),
                   max(space.top(), min(point.y(), space.bottom() + 1 - self.height())))
+
+    def minimum_stack_height(self):
+        # One pixel between rows and a one-pixel border at each end.
+        return (MiniRow.MIN_HEIGHT + 1) * len(self.cards) + 1
 
     def reset_size(self):
         self.manual_size = None
@@ -634,10 +642,10 @@ class CompactWindow(FramedWindow):
         self.exit_button.move(width - 35, 2)
         count = max(1, len(self.cards))
         # Keep the top controls clear of scrolling titles when rows overflow.
-        overflow = 159 * count + 1 > height
+        overflow = self.minimum_stack_height() > height
         top = 36 if overflow else 1
         self.area.setGeometry(1, top, width - 2, height - top - 1)
-        row_height = max(158, (height - 1) // count - 1)
+        row_height = max(MiniRow.MIN_HEIGHT, (height - 1) // count - 1)
         for row in self.cards.values():
             row.setFixedHeight(row_height)
 
